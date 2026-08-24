@@ -82,9 +82,11 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     // Handles roles being stored either as a String or as a List<String> in the token,
     // instead of throwing a ClassCastException that used to get swallowed as a plain 401.
+    // JwtServiceImpl puts a single "role" claim (singular) - reading "roles" here always
+    // returned null, so X-Roles was silently empty for every request through the gateway.
     @SuppressWarnings("unchecked")
     private String extractRoles(Claims claims) {
-        Object rawRoles = claims.get("roles");
+        Object rawRoles = claims.get("role");
         if (rawRoles instanceof String s) {
             return s;
         }
