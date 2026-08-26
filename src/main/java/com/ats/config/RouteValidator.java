@@ -5,7 +5,6 @@ import org.springframework.web.server.ServerWebExchange;
 
 import java.util.List;
 import java.util.function.Predicate;
-
 @Component
 public class RouteValidator {
 
@@ -19,11 +18,28 @@ public class RouteValidator {
             "/auth/graphql"
     );
 
+    /**
+     * Public path prefixes that DO NOT require JWT.
+     */
+    public static final List<String> openApiPrefixes = List.of(
+            "/user/rest/"
+    );
+
     public Predicate<ServerWebExchange> isSecured = exchange -> {
 
-        String path = exchange.getRequest().getURI().getPath();
+        String path = exchange.getRequest()
+                .getURI()
+                .getPath();
 
-        return openApiEndpoints.stream()
-                .noneMatch(path::equals);
+        // Exact public endpoints
+        boolean isPublicEndpoint = openApiEndpoints.stream()
+                .anyMatch(path::equals);
+
+        // Public prefix endpoints
+        boolean isPublicPrefix = openApiPrefixes.stream()
+                .anyMatch(path::startsWith);
+
+        // Secured only when it is NOT public
+        return !isPublicEndpoint && !isPublicPrefix;
     };
 }
