@@ -20,10 +20,16 @@ public class RouteValidator {
 
     /**
      * Public path prefixes that DO NOT require JWT.
+     *
+     * "/user/rest/" used to be listed here as a stopgap while real auth was being
+     * wired up, but that made every ats-user REST endpoint - including organization
+     * suspend/activate/deactivate and all candidate/job/interview data - reachable
+     * with no token at all, which would let a suspended organization's users (or
+     * anyone) bypass organization-status enforcement entirely by calling this
+     * route instead of the GraphQL one. Left empty; add specific paths here only
+     * for endpoints that must genuinely be public.
      */
-    public static final List<String> openApiPrefixes = List.of(
-            "/user/rest/"
-    );
+    public static final List<String> openApiPrefixes = List.of();
 
     public Predicate<ServerWebExchange> isSecured = exchange -> {
 
